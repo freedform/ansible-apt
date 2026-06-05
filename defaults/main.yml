@@ -1,0 +1,45 @@
+# @var apt_actions:description: >
+# List of actions the role does, accepts one or more actions.
+# Use comma without spaces as a delimiter for multiple actions.
+# @var apt_actions:required: `true`
+# @var apt_actions:type: String
+# @var apt_actions:example: >
+#   apt_actions: deploy_key
+#   apt_actions: deploy_key,deploy_repo
+# @end
+
+# @var apt_repos:description: List of apt repositories to add to /etc/apt/sources.list.d/
+# @var apt_repos:type: List
+# @var apt_repos:required: `true`
+# @var apt_repos:example: >
+#   apt_repos:
+#     - filename: grafana
+#       url: https://apt.grafana.com
+#       suite: stable
+#       components: main
+#       key_name: grafana
+#     - filename: docker
+#       url: https://download.docker.com/linux/ubuntu
+#       suite: "{{ ansible_distribution_release }}"
+#       components: stable
+#       key_name: docker
+#       arch: amd64
+#     - filename: old-repo
+#       url: https://old.example.com/ubuntu
+#       suite: focal
+#       components: main
+#       state: absent
+# @end
+
+# @var apt_keys:description: List of GPG keys to download into /etc/apt/keyrings/
+# @var apt_keys:type: List
+# @var apt_keys:required: `true`
+# @var apt_keys:example: >
+#   apt_keys:
+#     - name: grafana
+#       url: https://apt.grafana.com/gpg.key
+#     - name: docker
+#       url: https://download.docker.com/linux/ubuntu/gpg
+#     - name: old-key
+#       state: absent
+# @end

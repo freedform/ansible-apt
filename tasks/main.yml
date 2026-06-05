@@ -1,0 +1,17 @@
+---
+- name: Create apt_action_list
+  ansible.builtin.set_fact:
+    apt_action_list: "{{ (apt_actions | default('')).split(',') | reject('equalto', '') | list }}"
+
+- name: Validate apt_action_list
+  ansible.builtin.assert:
+    that:
+      - apt_action_list | length > 0
+      - apt_action_list | difference(apt_supported_actions) | length == 0
+    fail_msg: "apt_actions must be set to one or more of: {{ apt_supported_actions | join(', ') }}"
+
+- name: Deploy apt
+  ansible.builtin.include_tasks: "{{ task_name }}.yml"
+  loop: "{{ apt_action_list }}"
+  loop_control:
+    loop_var: task_name

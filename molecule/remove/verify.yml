@@ -1,0 +1,24 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Stat grafana GPG key
+      ansible.builtin.stat:
+        path: /etc/apt/keyrings/grafana.asc
+      register: grafana_key
+
+    - name: Assert grafana GPG key is absent
+      ansible.builtin.assert:
+        that: not grafana_key.stat.exists
+        fail_msg: "/etc/apt/keyrings/grafana.asc should not exist"
+
+    - name: Stat grafana apt repository file
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/grafana.list
+      register: grafana_repo
+
+    - name: Assert grafana apt repository file is absent
+      ansible.builtin.assert:
+        that: not grafana_repo.stat.exists
+        fail_msg: "/etc/apt/sources.list.d/grafana.list should not exist"

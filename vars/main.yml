@@ -1,0 +1,3 @@
+apt_supported_actions:
+  - deploy_repo
+  - deploy_key

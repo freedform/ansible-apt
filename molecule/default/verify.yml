@@ -1,0 +1,67 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Stat /etc/apt/keyrings directory
+      ansible.builtin.stat:
+        path: /etc/apt/keyrings
+      register: keyrings_dir
+
+    - name: Assert /etc/apt/keyrings directory exists
+      ansible.builtin.assert:
+        that: keyrings_dir.stat.exists and keyrings_dir.stat.isdir
+        fail_msg: "/etc/apt/keyrings should be a directory"
+
+    - name: Assert /etc/apt/keyrings has mode 0755
+      ansible.builtin.assert:
+        that: "keyrings_dir.stat.mode == '0755'"
+        fail_msg: "/etc/apt/keyrings should have mode 0755"
+
+    - name: Stat grafana GPG key
+      ansible.builtin.stat:
+        path: /etc/apt/keyrings/grafana.asc
+      register: grafana_key
+
+    - name: Assert grafana GPG key exists
+      ansible.builtin.assert:
+        that: grafana_key.stat.exists
+        fail_msg: "/etc/apt/keyrings/grafana.asc should exist"
+
+    - name: Assert grafana GPG key has mode 0644
+      ansible.builtin.assert:
+        that: "grafana_key.stat.mode == '0644'"
+        fail_msg: "/etc/apt/keyrings/grafana.asc should have mode 0644"
+
+    - name: Stat grafana apt repository file
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/grafana.list
+      register: grafana_repo
+
+    - name: Assert grafana apt repository file exists
+      ansible.builtin.assert:
+        that: grafana_repo.stat.exists
+        fail_msg: "/etc/apt/sources.list.d/grafana.list should exist"
+
+    - name: Fetch grafana apt repository file content
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/grafana.list
+      register: grafana_repo_content
+
+    - name: Assert grafana repo file references correct URL and key
+      ansible.builtin.assert:
+        that:
+          - "'apt.grafana.com' in (grafana_repo_content.content | b64decode)"
+          - "'grafana.asc' in (grafana_repo_content.content | b64decode)"
+        fail_msg: "/etc/apt/sources.list.d/grafana.list should reference apt.grafana.com and grafana.asc"
+
+    - name: Dry-run install grafana to verify repo is functional
+      ansible.builtin.command:
+        cmd: apt-get install --dry-run grafana
+      changed_when: false
+      register: apt_dry_run
+
+    - name: Assert grafana package is resolvable from the repo
+      ansible.builtin.assert:
+        that: "'grafana' in apt_dry_run.stdout"
+        fail_msg: "grafana package should be resolvable from the added repository"

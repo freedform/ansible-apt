@@ -1,0 +1,35 @@
+- name: Validate variables for deploy_key task
+  ansible.builtin.assert:
+    that:
+      - apt_actions is defined
+      - apt_keys is defined
+      - apt_keys | length > 0
+
+- name: Ensure /etc/apt/keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download GPG keys
+  ansible.builtin.get_url:
+    url: "{{ apt_key.url }}"
+    dest: "/etc/apt/keyrings/{{ apt_key.name }}.asc"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ apt_keys }}"
+  loop_control:
+    loop_var: apt_key
+  when: apt_key.state | default('present') == 'present'
+
+- name: Remove GPG keys
+  ansible.builtin.file:
+    path: "/etc/apt/keyrings/{{ apt_key.name }}.asc"
+    state: absent
+  loop: "{{ apt_keys }}"
+  loop_control:
+    loop_var: apt_key
+  when: apt_key.state | default('present') == 'absent'

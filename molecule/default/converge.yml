@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        apt_actions: deploy_key,deploy_repo
+        apt_keys:
+          - name: grafana
+            url: https://apt.grafana.com/gpg.key
+        apt_repos:
+          - filename: grafana
+            url: https://apt.grafana.com
+            suite: stable
+            components: main
+            key_name: grafana

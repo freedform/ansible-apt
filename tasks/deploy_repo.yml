@@ -1,0 +1,23 @@
+- name: Validate variables for deploy_repo task
+  ansible.builtin.assert:
+    that:
+      - apt_actions is defined
+      - apt_repos is defined
+      - apt_repos | length > 0
+
+- name: Manage apt repositories
+  loop: "{{ apt_repos }}"
+  loop_control:
+    loop_var: apt_repo
+  vars:
+    _opts: >-
+      {{
+        (['arch=' + apt_repo.arch] if apt_repo.arch is defined else []) +
+        (['signed-by=/etc/apt/keyrings/' + apt_repo.key_name + '.asc'] if apt_repo.key_name is defined else [])
+      }}
+    _opts_str: "{{ ('[' + _opts | join(' ') + ']') if _opts | length > 0 else '' }}"
+  ansible.builtin.apt_repository:
+    repo: "deb {{ _opts_str }} {{ apt_repo.url }} {{ apt_repo.suite }} {{ apt_repo.components }}"
+    state: "{{ apt_repo.state | default('present') }}"
+    filename: "{{ apt_repo.filename }}"
+    update_cache: true
